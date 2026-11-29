@@ -26,7 +26,7 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/ecommerce-microservices/tsconfig.app.json"
+      "path": "./apps/api-gateway/tsconfig.app.json"
     },
     {
       "path": "./apps/auth/tsconfig.app.json"

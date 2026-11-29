@@ -31,18 +31,29 @@
 $ npm install
 ```
 
-## Compile and run the project
+## Run the applications
+
+Use Node.js 24 (the project has been tested with this version). If you use
+NVM, select it with `nvm use 24`.
+
+Run each application in a separate terminal:
 
 ```bash
-# development
-$ npm run start
+# API Gateway (API_GATEWAY_PORT from .env, or 3000 by default)
+npm run start:dev -- api-gateway --env-file .env
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+# Auth (AUTH_PORT from .env, or 3001 by default)
+npm run start:dev -- auth --env-file .env
 ```
+
+To run without watch mode:
+
+```bash
+npm start -- api-gateway --env-file .env
+npm start -- auth --env-file .env
+```
+
+The production start script (`npm run start:prod`) runs the API Gateway.
 
 ## Run tests
 
