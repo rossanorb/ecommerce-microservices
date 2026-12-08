@@ -1,6 +1,7 @@
 services:
   api-gateway:
     container_name: api-gateway
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     build:
       context: .
       dockerfile: ./apps/api-gateway/Dockerfile
@@ -15,6 +16,7 @@ services:
       - "3000:3000"
   auth:
     container_name: auth
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     build:
       context: .
       dockerfile: ./apps/auth/Dockerfile
