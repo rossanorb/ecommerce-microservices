@@ -55,6 +55,17 @@ npm start -- auth --env-file .env
 
 The production start script (`npm run start:prod`) runs the API Gateway.
 
+## Run with Docker Compose
+
+On Linux, start the services with your host user and group IDs so files created
+in the mounted project directory remain writable by you:
+
+```bash
+LOCAL_UID=$(id -u) LOCAL_GID=$(id -g) docker compose up --build
+```
+
+If these variables are not set, Compose defaults to UID/GID `1000`.
+
 ## Run tests
 
 ```bash

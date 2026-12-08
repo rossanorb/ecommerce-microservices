@@ -1,0 +1,25 @@
+
+########## api.graphql.http ##########
+
+POST  http://localhost:3000/graphql
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+query {
+  api
+}
+
+########## register.graphql.http ##########
+## to implement !
+
+########## login.graphql.http ##########
+
+POST  http://localhost:3000/graphql
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+mutation {
+  login(loginUserInput: { username: "admin@email.com", password: "123" })
+}
+
+

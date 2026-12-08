@@ -1,0 +1,16 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+input LoginInput {
+  password: String!
+  username: String!
+}
+
+type Mutation {
+  login(loginUserInput: LoginInput!): String!
+}
+
+type Query {
+  api: String!
+}
