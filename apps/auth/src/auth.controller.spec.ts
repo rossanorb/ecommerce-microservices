@@ -14,9 +14,9 @@ describe('AuthController', () => {
     authController = app.get<AuthController>(AuthController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(authController.getHello()).toBe('Hello World!');
+  describe('login', () => {
+    it('returns the login response', () => {
+      expect(authController.login()).toBe('OWPQOUEOUWEWAWEDDAd54asd4asd564asd456');
     });
   });
 });

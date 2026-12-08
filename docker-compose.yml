@@ -9,6 +9,9 @@ services:
     command: npm run start:dev -- api-gateway
     env_file:
       - ./apps/api-gateway/.env
+    environment:
+      AUTH_SERVICE_HOST: auth
+      AUTH_SERVICE_PORT: 3001
     volumes:
       - .:/usr/src/app
       - /usr/src/app/node_modules
@@ -24,6 +27,9 @@ services:
     command: npm run start:dev -- auth
     env_file:
       - ./apps/auth/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
     volumes:
       - .:/usr/src/app
       - /usr/src/app/node_modules

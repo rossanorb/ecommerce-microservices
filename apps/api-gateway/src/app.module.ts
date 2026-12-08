@@ -10,7 +10,7 @@ import { join } from 'path';
       graphiql: true,
       autoSchemaFile: join(process.cwd(), 'apps/api-gateway/schema.gql'),
       sortSchema: true,
-    }),
+    }),    
     AuthModule,
   ],
   controllers: [],
