@@ -1,4 +1,12 @@
 services:
+  postgres:
+    image: "postgres:15"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=ecommerce
+    ports:
+      - 5432:5432
   api-gateway:
     container_name: api-gateway
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
@@ -30,6 +38,10 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: 3001
+      DB_HOST: postgres
+      DB_PORT: 5432
+    depends_on:
+      - postgres
     volumes:
       - .:/usr/src/app
       - /usr/src/app/node_modules

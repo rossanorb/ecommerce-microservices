@@ -38,19 +38,23 @@ NVM, select it with `nvm use 24`.
 
 Run each application in a separate terminal:
 
-```bash
-# API Gateway (API_GATEWAY_PORT from .env, or 3000 by default)
-npm run start:dev -- api-gateway --env-file .env
+Each app loads its own env file (`apps/api-gateway/.env` and
+`apps/auth/.env`), validated at startup against the schema in `shared/env.ts`.
+A missing or invalid required variable stops the app at boot.
 
-# Auth (AUTH_PORT from .env, or 3001 by default)
-npm run start:dev -- auth --env-file .env
+```bash
+# API Gateway (PORT from apps/api-gateway/.env, or 3000 by default)
+npm run start:dev -- api-gateway
+
+# Auth (PORT from apps/auth/.env, or 3001 by default)
+npm run start:dev -- auth
 ```
 
 To run without watch mode:
 
 ```bash
-npm start -- api-gateway --env-file .env
-npm start -- auth --env-file .env
+npm start -- api-gateway
+npm start -- auth
 ```
 
 The production start script (`npm run start:prod`) runs the API Gateway.

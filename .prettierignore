@@ -1,0 +1,39 @@
+# Build outputs
+/dist
+/build
+*.tsbuildinfo
+
+# Dependencies
+/node_modules
+
+# Test coverage
+/coverage
+/.nyc_output
+
+# IDE
+/.idea
+/.vscode/*
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Temp
+.temp
+.tmp
+
+# Environment
+.env*
+!.env.example

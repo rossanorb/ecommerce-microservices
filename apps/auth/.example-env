@@ -1,1 +1,9 @@
+NODE_ENV=development
+HOST=0.0.0.0
 PORT=3001
+JWT_SECRET=change-me
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=ecommerce
+DB_USER=postgres
+DB_PASSWORD=postgres
