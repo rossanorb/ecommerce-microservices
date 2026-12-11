@@ -19,7 +19,13 @@ Content-Type: application/json
 X-REQUEST-TYPE: GraphQL
 
 mutation {
-  login(loginUserInput: { username: "admin@email.com", password: "123" })
+  login(loginInput: { email: "admin@email.com", password: "123" }) {
+    access_token
+    user {
+      id
+      email
+    }
+  }
 }
 
 

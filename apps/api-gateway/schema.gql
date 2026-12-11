@@ -3,14 +3,24 @@
 # ------------------------------------------------------
 
 input LoginInput {
+  email: String!
   password: String!
-  username: String!
+}
+
+type LoginOutput {
+  access_token: String!
+  user: UserOutput!
 }
 
 type Mutation {
-  login(loginUserInput: LoginInput!): String!
+  login(loginInput: LoginInput!): LoginOutput!
 }
 
 type Query {
   api: String!
+}
+
+type UserOutput {
+  email: String!
+  id: Int!
 }
