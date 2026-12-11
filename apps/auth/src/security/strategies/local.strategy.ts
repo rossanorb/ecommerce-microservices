@@ -7,19 +7,19 @@ import { RpcException } from '@nestjs/microservices';
 
 @Injectable()
 export class LocalStrategy extends PassportStrategy(Strategy) {
-    constructor(private authService: AuthService) {
-        super({
-            usernameField: 'email',
-            passwordField: 'password',
-        });
+  constructor(private authService: AuthService) {
+    super({
+      usernameField: 'email',
+      passwordField: 'password',
+    });
+  }
+
+  validate(email: string, password: string): AuthenticatedUser {
+    const user = this.authService.validateUser(email, password);
+    if (!user) {
+      throw new RpcException('Invalid credentials');
     }
 
-    validate(email: string, password: string): AuthenticatedUser {
-        const user = this.authService.validateUser(email, password);
-        if (!user) {
-            throw new RpcException('Invalid credentials');
-        }
-
-        return user;        
-    }
+    return user;
+  }
 }

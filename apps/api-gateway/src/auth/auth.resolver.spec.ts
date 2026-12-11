@@ -31,7 +31,10 @@ describe('AuthResolver', () => {
   });
 
   it('sends the login command and returns the token and user', async () => {
-    const loginInput: LoginInput = { email: 'admin@email.com', password: '123' };
+    const loginInput: LoginInput = {
+      email: 'admin@email.com',
+      password: '123',
+    };
 
     await expect(resolver.login(loginInput)).resolves.toEqual({
       access_token: 'remote-token',
@@ -44,7 +47,10 @@ describe('AuthResolver', () => {
     authService.send.mockReturnValueOnce(
       throwError(() => ({ status: 'error', message: 'Invalid credentials' })),
     );
-    const loginInput: LoginInput = { email: 'admin@email.com', password: 'wrong' };
+    const loginInput: LoginInput = {
+      email: 'admin@email.com',
+      password: 'wrong',
+    };
 
     await expect(resolver.login(loginInput)).rejects.toMatchObject({
       message: 'Invalid credentials',

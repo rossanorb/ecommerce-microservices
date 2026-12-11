@@ -13,9 +13,7 @@ export interface AuthenticatedUser {
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private jwtService: JwtService,
-  ) {}
+  constructor(private jwtService: JwtService) {}
 
   private readonly users = [
     {

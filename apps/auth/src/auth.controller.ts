@@ -5,7 +5,6 @@ import { MessagePattern } from '@nestjs/microservices';
 import { Authentication } from './security/guards/authentication.guard.js';
 import { CurrentUser } from './security/decorators/current-user.decorator.js';
 
-
 @Controller()
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
