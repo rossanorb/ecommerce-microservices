@@ -2,9 +2,9 @@ services:
   postgres:
     image: "postgres:15"
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=ecommerce
+      - POSTGRES_USER=${DB_USER:?defina DB_USER em apps/auth/.env ou use --env-file ./apps/auth/.env}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:?defina DB_PASSWORD em apps/auth/.env ou use --env-file ./apps/auth/.env}
+      - POSTGRES_DB=${DB_NAME:?defina DB_NAME em apps/auth/.env ou use --env-file ./apps/auth/.env}
     ports:
       - 5432:5432
   api-gateway:

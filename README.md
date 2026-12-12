@@ -65,8 +65,12 @@ On Linux, start the services with your host user and group IDs so files created
 in the mounted project directory remain writable by you:
 
 ```bash
-LOCAL_UID=$(id -u) LOCAL_GID=$(id -g) docker compose up --build
+LOCAL_UID=$(id -u) LOCAL_GID=$(id -g) docker compose --env-file ./apps/auth/.env up --build
 ```
+
+The Postgres credentials (`DB_USER`, `DB_PASSWORD`, `DB_NAME`) are read from
+`apps/auth/.env`, so the `--env-file` flag is required. Without it Compose fails
+with a message naming the missing variable.
 
 If these variables are not set, Compose defaults to UID/GID `1000`.
 
