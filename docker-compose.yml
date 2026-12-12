@@ -1,7 +1,7 @@
 services:
   postgres:
     image: "postgres:15"
-    container_name: auth_pgsql
+    container_name: auth-pgsql
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
