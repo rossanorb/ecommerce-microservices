@@ -1,10 +1,13 @@
 services:
   postgres:
     image: "postgres:15"
+    container_name: auth_pgsql
     environment:
-      - POSTGRES_USER=${DB_USER:?defina DB_USER em apps/auth/.env ou use --env-file ./apps/auth/.env}
-      - POSTGRES_PASSWORD=${DB_PASSWORD:?defina DB_PASSWORD em apps/auth/.env ou use --env-file ./apps/auth/.env}
-      - POSTGRES_DB=${DB_NAME:?defina DB_NAME em apps/auth/.env ou use --env-file ./apps/auth/.env}
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=ecommerce
+    volumes:
+      - ./postgres_auth_data:/var/lib/postgresql/data
     ports:
       - 5432:5432
   api-gateway:
@@ -47,6 +50,3 @@ services:
       - /usr/src/app/node_modules
     ports:
       - "3001:3001"
-volumes:
-  mongodb_master_data:
-    driver: local

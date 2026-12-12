@@ -15,8 +15,6 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/apps/api-gateway/main",
-    "docker:up": "docker compose --env-file ./apps/auth/.env up --build",
-    "docker:down": "docker compose --env-file ./apps/auth/.env down",
     "lint": "oxlint --type-aware apps/ && prettier --check \"**/*.ts\"",
     "lint:fix": "prettier --write \"**/*.ts\"",
     "test": "vitest run",
