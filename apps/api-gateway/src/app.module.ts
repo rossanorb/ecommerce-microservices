@@ -3,8 +3,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { join } from 'path';
-import { apiGatewayEnvSchema } from '../../../shared/env.js';
-import { AuthModule } from './auth/auth.module.js';
+import { apiGatewayEnvSchema } from '../../../shared/env';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [

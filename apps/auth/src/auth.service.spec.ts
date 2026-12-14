@@ -1,5 +1,5 @@
 import { JwtService } from '@nestjs/jwt';
-import { AuthService } from './auth.service.js';
+import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
   const jwtService = new JwtService({ secret: 'test-secret' });

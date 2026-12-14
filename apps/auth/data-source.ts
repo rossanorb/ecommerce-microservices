@@ -1,7 +1,7 @@
-import { createDataSource } from '../../shared/data-source.js';
-import { authEnvSchema } from '../../shared/env.js';
+import { createDataSource } from '../../shared/data-source';
+import { authEnvSchema } from '../../shared/env';
 
-export default await createDataSource({
+export default createDataSource({
   service: 'auth',
   envFilePath: ['apps/auth/.env', '.env'],
   validationSchema: authEnvSchema,

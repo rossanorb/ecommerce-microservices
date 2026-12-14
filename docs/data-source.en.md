@@ -60,10 +60,10 @@ export interface CreateDataSourceOptions {
 ### Path resolution (parameterization)
 
 ```ts
-const rootDir = join(import.meta.dirname, '..');
+const rootDir = join(__dirname, '..');
 ```
 
-`import.meta.dirname` is the `shared/` directory; `rootDir` becomes the repo root. It is the ESM equivalent of `__dirname` (which does not exist in this project).
+`__dirname` is the `shared/` directory; `rootDir` becomes the repo root. The project compiles to CommonJS (Node 24+), so `__dirname` is available.
 
 Based on `service`, the factory derives:
 
@@ -133,26 +133,22 @@ Re-exports the entities. When adding a new entity, add its export here (and use 
 ```ts
 import { readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
-const currentDir = import.meta.dirname;
-const currentFile = basename(import.meta.filename);
+const currentDir = __dirname;
+const currentFile = basename(__filename);
 
 const migrationFiles = readdirSync(currentDir).filter(
   (file) =>
     file !== currentFile && /\.(ts|js)$/.test(file) && !file.endsWith('.d.ts'),
 );
 
-export const migrations = (
-  await Promise.all(
-    migrationFiles.map(async (file) => {
-      const module = await import(pathToFileURL(join(currentDir, file)).href);
-      return Object.values(module).filter(
-        (value): value is Function => typeof value === 'function',
-      );
-    }),
-  )
-).flat();
+export const migrations = migrationFiles
+  .map((file) => require(join(currentDir, file)) as Record<string, unknown>)
+  .flatMap((loaded) =>
+    Object.values(loaded).filter(
+      (value): value is Function => typeof value === 'function',
+    ),
+  );
 ```
 
 - Reads its own folder, skips the `index` and `.d.ts` files, and imports every `.ts`/`.js`.
@@ -225,7 +221,7 @@ Full examples:
 nvm use 24
 
 # generate a migration (from the current database to the entities)
-npm run typeorm -- auth migration:generate apps/auth/database/migrations/identities --esm
+npm run typeorm -- auth migration:generate apps/auth/database/migrations/identities
 
 # run / revert / list
 npm run typeorm -- auth migration:run
@@ -236,7 +232,7 @@ npm run typeorm -- auth migration:show
 npm run typeorm -- auth schema:log
 ```
 
-`--esm` generates the migration with `import` (the project is ESM). The path passed to `migration:generate` is always the **source** path (`apps/<service>/database/migrations/...`); the compilation happens separately in `.typeorm-build`.
+`--esm` only affects `migration:generate --outputJs`; with TS output (the default), the file uses `import`/`export` in the source and `tsc` compiles it to CommonJS. The path passed to `migration:generate` is always the **source** path (`apps/<service>/database/migrations/...`); the compilation happens separately in `.typeorm-build`.
 
 ## Adding a new microservice
 
@@ -252,7 +248,7 @@ Nothing in `shared/data-source.ts` needs to change.
 
 - **Table name**: without `@Entity('name')`, TypeORM uses the lowercased class name (`Identities` → `identities`). If the database table has a different name, declare it explicitly.
 - **`migration:generate` compares against the database**: if the table already exists and matches the entities, the command replies `No changes in database schema were found` and creates no file. To generate the SQL for a clean database, point at an empty one, e.g. `DB_NAME=temp_db npm run typeorm -- auth migration:generate ...`.
-- **ESM**: relative imports end in `.js` (even in `.ts`), and `__dirname` does not exist — use `import.meta.dirname`/`import.meta.filename`.
+- **CommonJS**: relative imports may omit `.js`, and `__dirname`/`__filename` are available. Nest packages remain ESM-only and are loaded via `require(ESM)` on Node 24+.
 - **Node 24+**: the TypeORM CLI relies on stable `require(ESM)`. On Node 22 the CLI breaks in `yargs`; the runner blocks versions lower than 24.
 - **Decorators**: entities use legacy decorators (`experimentalDecorators`). Do not run entity `.ts` files directly with Node's type stripping or with `tsx`; use the runner (`tsc`).
 - **`synchronize` stays `false`**: every schema change must become a migration.

@@ -5,11 +5,11 @@ import type { JwtModuleOptions } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
-import { authEnvSchema } from '../../../shared/env.js';
-import type { AuthEnv } from '../../../shared/env.js';
-import { AuthController } from './auth.controller.js';
-import { AuthService } from './auth.service.js';
-import { LocalStrategy } from './security/strategies/local.strategy.js';
+import { authEnvSchema } from '../../../shared/env';
+import type { AuthEnv } from '../../../shared/env';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import { LocalStrategy } from './security/strategies/local.strategy';
 
 @Module({
   imports: [

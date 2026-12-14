@@ -9,7 +9,7 @@ const [service, ...rawArgs] = process.argv.slice(2);
 if (!service) {
   console.error(
     'Uso: node scripts/typeorm.mjs <service> <comando typeorm ...>\n' +
-      'Ex.: npm run typeorm:auth -- migration:generate apps/auth/database/migrations/foo --esm',
+      'Ex.: npm run typeorm:auth -- migration:generate apps/auth/database/migrations/foo',
   );
   process.exit(1);
 }

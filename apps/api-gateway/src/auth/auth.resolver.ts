@@ -1,6 +1,6 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { LoginInput } from './dto/login-input.dto.js';
-import { LoginOutput } from './dto/login-outout.dto.js';
+import { LoginInput } from './dto/login-input.dto';
+import { LoginOutput } from './dto/login-outout.dto';
 import { ClientProxy } from '@nestjs/microservices';
 import { Inject, UnauthorizedException } from '@nestjs/common';
 import { firstValueFrom } from 'rxjs';

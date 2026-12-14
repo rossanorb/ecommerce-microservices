@@ -1,7 +1,11 @@
 # Build outputs
 /dist
 /build
+/.typeorm-build
 *.tsbuildinfo
+
+# Local database data
+/postgres_auth_data
 
 # Dependencies
 /node_modules

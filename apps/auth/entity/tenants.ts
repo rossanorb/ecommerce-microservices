@@ -7,7 +7,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
-import type TenantUsers from './tenant-users.js';
+import type TenantDomains from './tenant-domains';
+import type TenantUsers from './tenant-users';
 
 @Entity('tenants')
 export default class Tenants {
@@ -31,4 +32,7 @@ export default class Tenants {
 
   @OneToMany('TenantUsers', 'tenant')
   tenantUsers: Relation<TenantUsers[]>;
+
+  @OneToMany('TenantDomains', 'tenant')
+  tenantDomains: Relation<TenantDomains[]>;
 }

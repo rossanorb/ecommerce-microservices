@@ -10,8 +10,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
-import type Identities from './Identities.js';
-import type Tenants from './tenants.js';
+import type Identities from './Identities';
+import type Tenants from './tenants';
 
 @Entity('tenant_users')
 @Unique('uq_tenant_users_tenant_email', ['tenantId', 'emailNormalized'])

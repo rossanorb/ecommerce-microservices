@@ -1,5 +1,6 @@
-import Identities from './Identities.js';
-import TenantUsers from './tenant-users.js';
-import Tenants from './tenants.js';
+import Identities from './Identities';
+import TenantDomains from './tenant-domains';
+import TenantUsers from './tenant-users';
+import Tenants from './tenants';
 
-export { Identities, TenantUsers, Tenants };
+export { Identities, TenantDomains, TenantUsers, Tenants };

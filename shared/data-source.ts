@@ -12,7 +12,7 @@ export interface CreateDataSourceOptions {
   migrations?: DataSourceOptions['migrations'];
 }
 
-const rootDir = join(import.meta.dirname, '..');
+const rootDir = join(__dirname, '..');
 
 export async function createDataSource({
   service,

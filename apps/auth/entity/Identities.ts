@@ -1,3 +1,4 @@
+import type { Relation } from 'typeorm';
 import {
   Column,
   CreateDateColumn,
@@ -6,8 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import type { Relation } from 'typeorm';
-import type TenantUsers from './tenant-users.js';
+import type TenantUsers from './tenant-users';
 
 @Entity('identities')
 export default class Identities {

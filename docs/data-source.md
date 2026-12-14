@@ -60,10 +60,10 @@ export interface CreateDataSourceOptions {
 ### Resolução de caminhos (parametrização)
 
 ```ts
-const rootDir = join(import.meta.dirname, '..');
+const rootDir = join(__dirname, '..');
 ```
 
-`import.meta.dirname` é o diretório de `shared/`; `rootDir` vira a raiz do repo. É o equivalente ESM ao `__dirname` (que não existe neste projeto).
+`__dirname` é o diretório de `shared/`; `rootDir` vira a raiz do repo. O projeto compila para CommonJS (Node 24+), então `__dirname` está disponível.
 
 Com base em `service`, a factory deriva:
 
@@ -133,26 +133,22 @@ Reexporta as entidades. Ao criar uma nova entidade, adicione o export aqui (e us
 ```ts
 import { readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
-const currentDir = import.meta.dirname;
-const currentFile = basename(import.meta.filename);
+const currentDir = __dirname;
+const currentFile = basename(__filename);
 
 const migrationFiles = readdirSync(currentDir).filter(
   (file) =>
     file !== currentFile && /\.(ts|js)$/.test(file) && !file.endsWith('.d.ts'),
 );
 
-export const migrations = (
-  await Promise.all(
-    migrationFiles.map(async (file) => {
-      const module = await import(pathToFileURL(join(currentDir, file)).href);
-      return Object.values(module).filter(
-        (value): value is Function => typeof value === 'function',
-      );
-    }),
-  )
-).flat();
+export const migrations = migrationFiles
+  .map((file) => require(join(currentDir, file)) as Record<string, unknown>)
+  .flatMap((loaded) =>
+    Object.values(loaded).filter(
+      (value): value is Function => typeof value === 'function',
+    ),
+  );
 ```
 
 - Lê a própria pasta, ignora o `index` e arquivos `.d.ts`, e importa cada `.ts`/`.js`.
@@ -225,7 +221,7 @@ Exemplos completos:
 nvm use 24
 
 # gerar migration (do banco atual para as entidades)
-npm run typeorm -- auth migration:generate apps/auth/database/migrations/identities --esm
+npm run typeorm -- auth migration:generate apps/auth/database/migrations/identities
 
 # rodar / reverter / listar
 npm run typeorm -- auth migration:run
@@ -236,7 +232,7 @@ npm run typeorm -- auth migration:show
 npm run typeorm -- auth schema:log
 ```
 
-O `--esm` gera a migration com `import` (o projeto é ESM). O caminho passado ao `migration:generate` é sempre o caminho **do fonte** (`apps/<service>/database/migrations/...`); a compilação acontece em paralelo em `.typeorm-build`.
+O `--esm` só afeta `migration:generate --outputJs`; com saída TS (padrão), o arquivo usa `import`/`export` no fonte e o `tsc` compila para CommonJS. O caminho passado ao `migration:generate` é sempre o caminho **do fonte** (`apps/<service>/database/migrations/...`); a compilação acontece em paralelo em `.typeorm-build`.
 
 ## Adicionando um novo microserviço
 
@@ -252,7 +248,7 @@ Nada em `shared/data-source.ts` precisa mudar.
 
 - **Nome da tabela**: sem `@Entity('nome')`, o TypeORM usa o nome da classe em minúsculo (`Identities` → `identities`). Se a tabela no banco tiver outro nome, declare explicitamente.
 - **`migration:generate` compara com o banco**: se a tabela já existe e bate com as entidades, o comando responde `No changes in database schema were found` e não cria arquivo. Para gerar o SQL de um banco limpo, aponte para um banco vazio, por exemplo `DB_NAME=temp_db npm run typeorm:auth -- migration:generate ...`.
-- **ESM**: imports relativos terminam em `.js` (inclusive em `.ts`), e `__dirname` não existe — use `import.meta.dirname`/`import.meta.filename`.
+- **CommonJS**: imports relativos podem omitir `.js`, e `__dirname`/`__filename` estão disponíveis. Os pacotes do Nest continuam ESM-only e são carregados via `require(ESM)` no Node 24+.
 - **Node 24+**: o CLI do TypeORM depende de `require(ESM)` estável. Em Node 22 o CLI quebra no `yargs`; o runner barra versões < 24.
 - **Decorators**: entidades usam decorators legados (`experimentalDecorators`). Não rode entidades `.ts` direto com o type-stripping do Node nem com `tsx`; use o runner (`tsc`).
 - **`synchronize` permanece `false`**: qualquer mudança de schema deve virar migration.
