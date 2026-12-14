@@ -31,7 +31,7 @@ import { LocalStrategy } from './security/strategies/local.strategy.js';
         password: config.getOrThrow('DB_PASSWORD', { infer: true }),
         database: config.getOrThrow('DB_NAME', { infer: true }),
         autoLoadEntities: true,
-        synchronize: true,
+        synchronize: false,
       }),
     }),
     JwtModule.registerAsync({
