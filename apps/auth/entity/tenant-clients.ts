@@ -10,6 +10,7 @@ import {
 
 import type { Relation } from 'typeorm';
 import TenantDomains from './tenant-domains';
+import type TenantUsersRoles from './tenant-users-roles';
 import type Tenants from './tenants';
 
 @Entity('tenant_clients')
@@ -51,4 +52,7 @@ export default class TenantClients {
     onDelete: 'CASCADE',
   })
   tenantDomains: Relation<TenantDomains>;
+
+  @OneToMany('TenantUsersRoles', 'client')
+  tenantUserRoles: Relation<TenantUsersRoles[]>;
 }

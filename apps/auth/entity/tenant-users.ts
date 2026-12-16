@@ -1,3 +1,4 @@
+import type { Relation } from 'typeorm';
 import {
   Column,
   CreateDateColumn,
@@ -5,17 +6,18 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import type { Relation } from 'typeorm';
 import type Identities from './Identities';
+import type TenantUsersRoles from './tenant-users-roles';
 import type Tenants from './tenants';
 
 @Entity('tenant_users')
 @Unique('uq_tenant_users_tenant_email', ['tenantId', 'emailNormalized'])
-@Unique('uq_tenant_users_tenant_identity', ['tenantId', 'identityUuid'])
+@Unique('uq_tenant_users_tenant_identity', ['tenantId', 'identityUid'])
 export default class TenantUsers {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -24,8 +26,8 @@ export default class TenantUsers {
   tenantId: string;
 
   @Index('idx_tenant_users_identity')
-  @Column({ name: 'identity_uuid', type: 'uuid' })
-  identityUuid: string;
+  @Column({ name: 'identity_uid', type: 'uuid' })
+  identityUid: string;
 
   @Column({ name: 'email', type: 'varchar', length: 255 })
   email: string;
@@ -64,8 +66,12 @@ export default class TenantUsers {
     onDelete: 'RESTRICT',
   })
   @JoinColumn({
-    name: 'identity_uuid',
-    foreignKeyConstraintName: 'tenant_users_identity_uuid_fkey',
+    name: 'identity_uid',
+    referencedColumnName: 'uuid',
+    foreignKeyConstraintName: 'tenant_users_identity_uid_fkey',
   })
   identity: Relation<Identities>;
+
+  @OneToMany('TenantUsersRoles', 'tenantUser')
+  tenantUserRoles: Relation<TenantUsersRoles[]>;
 }
