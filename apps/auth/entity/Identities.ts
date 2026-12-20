@@ -14,11 +14,11 @@ export default class Identities {
   @PrimaryGeneratedColumn('uuid')
   uuid: string;
 
-  @Column({ name: 'cpf_hash', type: 'varchar', length: 128, unique: true })
-  cpfHash: string;
+  @Column({ name: 'uuid_hash', type: 'varchar', length: 128, unique: true })
+  uuidHash: string;
 
-  @Column({ name: 'cpf_encrypted', type: 'text', nullable: true })
-  cpfEncrypted?: string | null;
+  @Column({ name: 'uuid_encrypted', type: 'text', nullable: true })
+  uuidEncrypted?: string | null;
 
   @Column({ type: 'varchar', length: 20, default: 'active' })
   status: string;

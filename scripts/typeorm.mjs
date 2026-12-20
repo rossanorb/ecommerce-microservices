@@ -51,6 +51,7 @@ const tsconfig = {
     abs(`apps/${service}/database/**/*.ts`),
     abs('shared/**/*.ts'),
   ],
+  exclude: [abs('**/*.spec.ts')],
 };
 
 writeFileSync(tsconfigPath, JSON.stringify(tsconfig, null, 2));
