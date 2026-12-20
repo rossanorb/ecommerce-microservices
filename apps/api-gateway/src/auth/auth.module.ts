@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import type { ApiGatewayEnv } from '../../../../shared/env.js';
-import { AuthResolver } from './auth.resolver.js';
+import type { ApiGatewayEnv } from '../../../../shared/env';
+import { AuthResolver } from './auth.resolver';
 
 @Module({
   imports: [

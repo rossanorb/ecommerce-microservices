@@ -1,0 +1,77 @@
+import type { Relation } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  Unique,
+  UpdateDateColumn,
+} from 'typeorm';
+import type Identities from './Identities';
+import type TenantUsersRoles from './tenant-users-roles';
+import type Tenants from './tenants';
+
+@Entity('tenant_users')
+@Unique('uq_tenant_users_tenant_email', ['tenantId', 'emailNormalized'])
+@Unique('uq_tenant_users_tenant_identity', ['tenantId', 'identityUid'])
+export default class TenantUsers {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ name: 'tenant_id', type: 'uuid' })
+  tenantId: string;
+
+  @Index('idx_tenant_users_identity')
+  @Column({ name: 'identity_uid', type: 'uuid' })
+  identityUid: string;
+
+  @Column({ name: 'email', type: 'varchar', length: 255 })
+  email: string;
+
+  @Column({ name: 'email_normalized', type: 'varchar', length: 255 })
+  emailNormalized: string;
+
+  @Column({ name: 'password_hash', type: 'text' })
+  passwordHash: string;
+
+  @Column({ name: 'full_name', type: 'varchar', length: 180, nullable: true })
+  fullName?: string | null;
+
+  @Column({ name: 'status', type: 'varchar', length: 20, default: 'active' })
+  status: string;
+
+  @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
+  lastLoginAt?: Date | null;
+
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  updatedAt: Date;
+
+  @ManyToOne('Tenants', 'tenantUsers', {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({
+    name: 'tenant_id',
+    foreignKeyConstraintName: 'tenant_users_tenant_id_fkey',
+  })
+  tenant: Relation<Tenants>;
+
+  @ManyToOne('Identities', 'tenantUsers', {
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({
+    name: 'identity_uid',
+    referencedColumnName: 'uuid',
+    foreignKeyConstraintName: 'tenant_users_identity_uid_fkey',
+  })
+  identity: Relation<Identities>;
+
+  @OneToMany('TenantUsersRoles', 'tenantUser')
+  tenantUserRoles: Relation<TenantUsersRoles[]>;
+}

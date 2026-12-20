@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AuthResolver } from './auth.resolver.js';
-import { LoginInput } from './dto/login-input.dto.js';
+import { AuthResolver } from './auth.resolver';
+import { LoginInput } from './dto/login-input.dto';
 import { of, throwError } from 'rxjs';
 
 describe('AuthResolver', () => {

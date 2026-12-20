@@ -1,7 +1,7 @@
 import { Strategy } from 'passport-local';
 import { PassportStrategy } from '@nestjs/passport';
-import { AuthService } from '../../auth.service.js';
-import type { AuthenticatedUser } from '../../auth.service.js';
+import { AuthService } from '../../auth.service';
+import type { AuthenticatedUser } from '../../auth.service';
 import { Injectable } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 
