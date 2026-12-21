@@ -1,15 +1,19 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { JwtModule } from '@nestjs/jwt';
-import type { JwtModuleOptions } from '@nestjs/jwt';
-import { PassportModule } from '@nestjs/passport';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
-import { authEnvSchema } from '../../../shared/env';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import type { AuthEnv } from '../../../shared/env';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
-import { LocalStrategy } from './security/strategies/local.strategy';
+import { authEnvSchema } from '../../../shared/env';
+import {
+  Identities,
+  Roles,
+  TenantClients,
+  TenantDomains,
+  TenantUsers,
+  TenantUsersRoles,
+  Tenants,
+} from '../entity';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -18,7 +22,6 @@ import { LocalStrategy } from './security/strategies/local.strategy';
       envFilePath: ['apps/auth/.env', '.env'],
       validationSchema: authEnvSchema,
     }),
-    PassportModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (
@@ -30,19 +33,20 @@ import { LocalStrategy } from './security/strategies/local.strategy';
         username: config.getOrThrow('DB_USER', { infer: true }),
         password: config.getOrThrow('DB_PASSWORD', { infer: true }),
         database: config.getOrThrow('DB_NAME', { infer: true }),
+        entities: [
+          Identities,
+          Roles,
+          TenantClients,
+          TenantDomains,
+          TenantUsers,
+          TenantUsersRoles,
+          Tenants,
+        ],
         autoLoadEntities: true,
         synchronize: false,
       }),
     }),
-    JwtModule.registerAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<AuthEnv, true>): JwtModuleOptions => ({
-        secret: config.getOrThrow('JWT_SECRET', { infer: true }),
-        signOptions: { expiresIn: '1h' },
-      }),
-    }),
+    AuthModule,
   ],
-  controllers: [AuthController],
-  providers: [AuthService, LocalStrategy],
 })
-export class AuthModule {}
+export class AppModule {}

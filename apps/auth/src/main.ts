@@ -3,7 +3,7 @@ import { loadEnvFile } from 'node:process';
 import { NestFactory } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { authEnvSchema } from '../../../shared/env';
-import { AuthModule } from './auth.module';
+import { AppModule } from './app.module';
 
 const envFile = 'apps/auth/.env';
 if (existsSync(envFile)) {
@@ -13,7 +13,7 @@ if (existsSync(envFile)) {
 async function bootstrap() {
   const env = authEnvSchema.parse(process.env);
   const app = await NestFactory.createMicroservice<MicroserviceOptions>(
-    AuthModule,
+    AppModule,
     {
       transport: Transport.TCP,
       options: {

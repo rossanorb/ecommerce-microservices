@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AuthResolver } from './auth.resolver';
 import { LoginInput } from './dto/login-input.dto';
 import { of, throwError } from 'rxjs';
+import { MESSAGES } from '../../../../shared/messages';
 
 describe('AuthResolver', () => {
   let resolver: AuthResolver;
@@ -45,7 +46,10 @@ describe('AuthResolver', () => {
 
   it('maps an RPC authentication error to an UnauthorizedException', async () => {
     authService.send.mockReturnValueOnce(
-      throwError(() => ({ status: 'error', message: 'Invalid credentials' })),
+      throwError(() => ({
+        status: 'error',
+        message: MESSAGES.INVALID_CREDENTIALS,
+      })),
     );
     const loginInput: LoginInput = {
       email: 'admin@email.com',
@@ -53,7 +57,7 @@ describe('AuthResolver', () => {
     };
 
     await expect(resolver.login(loginInput)).rejects.toMatchObject({
-      message: 'Invalid credentials',
+      message: MESSAGES.INVALID_CREDENTIALS,
       status: 401,
     });
   });

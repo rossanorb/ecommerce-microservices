@@ -1,9 +1,12 @@
+import { Inject, UnauthorizedException } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom } from 'rxjs';
 import { LoginInput } from './dto/login-input.dto';
 import { LoginOutput } from './dto/login-outout.dto';
-import { ClientProxy } from '@nestjs/microservices';
-import { Inject, UnauthorizedException } from '@nestjs/common';
-import { firstValueFrom } from 'rxjs';
+import { RegisterUserInput } from './dto/register-input.dto';
+import { RegisterUserOutput } from './dto/register-user-output.dto';
+import { MESSAGES } from '../../../../shared/messages';
 
 @Resolver()
 export class AuthResolver {
@@ -33,8 +36,27 @@ export class AuthResolver {
       const message =
         typeof error === 'object' && error !== null && 'message' in error
           ? String((error as { message: unknown }).message)
-          : 'Authentication failed';
+          : MESSAGES.AUTHENTICATION_FAILED;
       throw new UnauthorizedException(message);
+    }
+  }
+
+  @Mutation(() => RegisterUserOutput)
+  async register(
+    @Args('RegisterUserInput') input: RegisterUserInput,
+  ): Promise<RegisterUserOutput> {
+    try {
+      const message = await firstValueFrom(
+        this.authService.send<string>({ cmd: 'register' }, input),
+      );
+
+      return {
+        message,
+      };
+    } catch (error) {
+      return {
+        message: MESSAGES.CONFIRMATION_EMAIL_FAILURE,
+      };
     }
   }
 }

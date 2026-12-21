@@ -14,10 +14,21 @@ type LoginOutput {
 
 type Mutation {
   login(loginInput: LoginInput!): LoginOutput!
+  register(RegisterUserInput: RegisterUserInput!): RegisterUserOutput!
 }
 
 type Query {
   api: String!
+}
+
+input RegisterUserInput {
+  confirm_password: String!
+  email: String!
+  password: String!
+}
+
+type RegisterUserOutput {
+  message: String!
 }
 
 type UserOutput {
