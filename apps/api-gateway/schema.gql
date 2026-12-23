@@ -2,6 +2,15 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input ActivationInput {
+  token: String!
+}
+
+type ActivationOutput {
+  message: String!
+  status: Boolean!
+}
+
 input LoginInput {
   email: String!
   password: String!
@@ -13,6 +22,7 @@ type LoginOutput {
 }
 
 type Mutation {
+  activation(ActivationInput: ActivationInput!): ActivationOutput!
   login(loginInput: LoginInput!): LoginOutput!
   register(RegisterUserInput: RegisterUserInput!): RegisterUserOutput!
 }

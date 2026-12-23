@@ -46,8 +46,9 @@ flowchart TD
 
 - Token: 32 bytes aleatórios em `base64url`.
 - No banco fica somente `action_token_hash` (`FieldHasher.hashActionToken`).
-- O payload do outbox leva `tenantUserId`, `email` e `tokenEncrypted` (cifrado com `FieldCipher`); o token bruto não fica em texto plano no banco.
-- `ActivationEmailHandler` consome `identity.activation_requested` (consumer `identity-activation-email`), decifra o token e envia `ActivationMail` para `${ACTIVATION_URL}?token=<token>`.
+- O payload do outbox leva `tenantUserId`, `email`, `domain` e `tokenEncrypted` (cifrado com `FieldCipher`); o token bruto não fica em texto plano no banco. O `domain` é o domínio normalizado retornado por `tenant_domains`, não o valor bruto enviado pelo cliente.
+- `ActivationEmailHandler` consome `identity.activation_requested` (consumer `identity-activation-email`), decifra o token e envia `ActivationMail` para `http://<domain>/activate?token=<token>`. O caminho `/activate` é fixo e o protocolo é `http` por enquanto; a validação de `https` no cadastro de domínios do tenant fica para uma evolução futura.
+- Tanto o registro inicial quanto o reenvio para `pending_verification` recebem `tenantDomain.domain` do controller e propagam o domínio no payload do outbox.
 - O outbox usa `PostgresOutboxStore` com `migrate: false`, relay a cada `1s`, até `10` tentativas e backoff de `1s` até `1m`. Erros permanentes de e-mail (`MailError.permanent`) são convertidos em `NonRetryableMessageError`.
 - O endpoint que consome o link e ativa o usuário ainda não está implementado neste repositório.
 
@@ -74,7 +75,8 @@ Variáveis adicionadas ao schema do `auth` em `shared/env.ts` (e exemplos em `ap
 - `SMTP_USER`
 - `SMTP_PASSWORD`
 - `MAIL_FROM` (padrão `no-reply@example.com`)
-- `ACTIVATION_URL` (padrão `http://localhost:3000/activate`)
+
+O link de ativação não usa variável de ambiente: ele é montado com o domínio do tenant retornado no cadastro (`http://<domain>/activate?token=<token>`).
 
 O `AppModule` configura `MailModule` com `SmtpTransport`, `OutboxModule` e o provider `PostgresOutboxStore`. Antes de subir o serviço, aplique as migrações no banco do `auth`:
 

@@ -28,20 +28,3 @@ mutation {
   }
 }
 
-### Register user 
-
-POST  http://localhost:3000/graphql
-Content-Type: application/json
-X-REQUEST-TYPE: GraphQL
-
-mutation {
-  register(RegisterUserInput: { 
-    email: "admin@email.com",
-     password: "123",
-     confirm_password: "123",
-     domain: " www.Cliente-a.COM.br"
-     }) {    
-    message
-  }
-}
-

@@ -16,6 +16,13 @@ export const apiGatewayEnvSchema = z.object({
   PORT: port.default(3000),
   AUTH_SERVICE_HOST: nonEmpty.default('localhost'),
   AUTH_SERVICE_PORT: port.default(3001),
+  ACTIVATION_THROTTLE_LIMIT: z.coerce.number().int().min(1).default(5),
+  ACTIVATION_THROTTLE_WINDOW_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(15),
+  ACTIVATION_THROTTLE_BLOCK_MINUTES: z.coerce.number().int().min(1).default(15),
 });
 
 export type ApiGatewayEnv = z.infer<typeof apiGatewayEnvSchema>;
@@ -39,7 +46,6 @@ export const authEnvSchema = z.object({
   SMTP_USER: nonEmpty,
   SMTP_PASSWORD: z.string().min(1),
   MAIL_FROM: nonEmpty.default('no-reply@example.com'),
-  ACTIVATION_URL: z.url().default('http://localhost:3000/activate'),
 });
 
 export type AuthEnv = z.infer<typeof authEnvSchema>;

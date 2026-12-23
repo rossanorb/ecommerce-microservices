@@ -29,11 +29,13 @@ export interface RegisterUserInput {
   tenantId: string;
   email: string;
   password: string;
+  domain: string;
 }
 
 export interface ResendActivationInput {
   tenantUserId: string;
   email: string;
+  domain: string;
 }
 
 export const ACTIVATION_REQUESTED_TOPIC = 'identity.activation_requested';
@@ -41,6 +43,7 @@ export const ACTIVATION_REQUESTED_TOPIC = 'identity.activation_requested';
 export interface ActivationRequestedPayload {
   tenantUserId: string;
   email: string;
+  domain: string;
   tokenEncrypted: string;
 }
 
@@ -96,6 +99,7 @@ export class IdentityService {
     manager: EntityManager,
     tenantUserId: string,
     email: string,
+    domain: string,
     tokenEncrypted: string,
   ): Promise<void> {
     await this.outbox.add(manager, {
@@ -104,6 +108,7 @@ export class IdentityService {
       payload: {
         tenantUserId,
         email,
+        domain,
         tokenEncrypted,
       } satisfies ActivationRequestedPayload,
     });
@@ -144,6 +149,7 @@ export class IdentityService {
         manager,
         tenantUser.id,
         emailNormalized,
+        input.domain,
         tokenEncrypted,
       );
     });
@@ -165,6 +171,7 @@ export class IdentityService {
         manager,
         input.tenantUserId,
         emailNormalized,
+        input.domain,
         tokenEncrypted,
       );
     });

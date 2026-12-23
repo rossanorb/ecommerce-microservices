@@ -134,6 +134,7 @@ describe('IdentityService', () => {
         tenantId: 'tenant-1',
         email: 'jane@example.com',
         password: 'secret',
+        domain: 'shop.example.com',
       }),
     ).rejects.toBeInstanceOf(TenantUserAlreadyExistsException);
 
@@ -170,6 +171,7 @@ describe('IdentityService', () => {
       tenantId: 'tenant-1',
       email: ' Jane.Doe@Example.com ',
       password: 'my password',
+      domain: 'shop.example.com',
     });
 
     expect(transaction).toHaveBeenCalledTimes(1);
@@ -220,6 +222,7 @@ describe('IdentityService', () => {
     expect(message.payload).toEqual({
       tenantUserId: 'tenant-user-1',
       email: 'jane.doe@example.com',
+      domain: 'shop.example.com',
       tokenEncrypted: expect.any(String),
     });
     expect(message.payload.tokenEncrypted).not.toContain('?');
@@ -246,10 +249,12 @@ describe('IdentityService', () => {
     await service.resendActivation({
       tenantUserId: 'tenant-user-1',
       email: ' Jane.Doe@Example.com ',
+      domain: 'shop.example.com',
     });
     await service.resendActivation({
       tenantUserId: 'tenant-user-1',
       email: ' Jane.Doe@Example.com ',
+      domain: 'shop.example.com',
     });
 
     expect(transaction).toHaveBeenCalledTimes(2);
@@ -290,6 +295,7 @@ describe('IdentityService', () => {
     expect(firstMessage.payload).toEqual({
       tenantUserId: 'tenant-user-1',
       email: 'jane.doe@example.com',
+      domain: 'shop.example.com',
       tokenEncrypted: expect.any(String),
     });
     const firstToken = cipher.decrypt(firstMessage.payload.tokenEncrypted);

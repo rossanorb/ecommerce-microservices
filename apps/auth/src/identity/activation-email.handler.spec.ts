@@ -1,11 +1,9 @@
-import { ConfigService } from '@nestjs/config';
 import { MailError, Mailer } from '@nestjs/mail';
 import {
   NonRetryableMessageError,
   type OutboxHandlerContext,
 } from '@nestjs/outbox';
 import { FieldCipher } from '../../../../shared/encryption/field-cipher';
-import type { AuthEnv } from '../../../../shared/env';
 import { ActivationEmailHandler } from './activation-email.handler';
 import { ActivationMail } from './activation.mail';
 
@@ -15,6 +13,7 @@ describe('ActivationEmailHandler', () => {
   const cryptoPayload = {
     tenantUserId: 'tenant-user-1',
     email: 'jane@example.com',
+    domain: 'shop.example.com',
     tokenEncrypted: cipher.encrypt(token),
   };
   const signal = new AbortController().signal;
@@ -24,9 +23,6 @@ describe('ActivationEmailHandler', () => {
   } as OutboxHandlerContext;
   const send = vi.fn();
   const mailer = { send } as unknown as Mailer;
-  const config = {
-    getOrThrow: vi.fn().mockReturnValue('http://localhost:3000/activate'),
-  } as unknown as ConfigService<AuthEnv, true>;
 
   beforeEach(() => {
     send.mockReset();
@@ -34,14 +30,15 @@ describe('ActivationEmailHandler', () => {
   });
 
   it('decrypts the token and sends the activation email', async () => {
-    const handler = new ActivationEmailHandler(mailer, cipher, config);
+    const handler = new ActivationEmailHandler(mailer, cipher);
 
     await handler.handle(cryptoPayload, ctx);
 
     expect(send).toHaveBeenCalledWith(ActivationMail, {
       to: { address: 'jane@example.com' },
       data: {
-        activationUrl: 'http://localhost:3000/activate?token=activation-token',
+        activationUrl:
+          'http://shop.example.com/activate?token=activation-token',
       },
       idempotencyKey: 'message-1',
       retry: false,
@@ -55,7 +52,7 @@ describe('ActivationEmailHandler', () => {
       code: 550,
     });
     send.mockRejectedValue(permanent);
-    const handler = new ActivationEmailHandler(mailer, cipher, config);
+    const handler = new ActivationEmailHandler(mailer, cipher);
 
     const error = await handler
       .handle(cryptoPayload, ctx)
@@ -70,7 +67,7 @@ describe('ActivationEmailHandler', () => {
       permanent: false,
     });
     send.mockRejectedValue(transient);
-    const handler = new ActivationEmailHandler(mailer, cipher, config);
+    const handler = new ActivationEmailHandler(mailer, cipher);
 
     await expect(handler.handle(cryptoPayload, ctx)).rejects.toBe(transient);
   });

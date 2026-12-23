@@ -46,8 +46,9 @@ flowchart TD
 
 - Token: 32 random bytes encoded as `base64url`.
 - Only `action_token_hash` (`FieldHasher.hashActionToken`) is stored in the database.
-- The outbox payload carries `tenantUserId`, `email`, and `tokenEncrypted` (encrypted with `FieldCipher`); the raw token is not stored in plaintext in the database.
-- `ActivationEmailHandler` consumes `identity.activation_requested` (consumer `identity-activation-email`), decrypts the token, and sends `ActivationMail` to `${ACTIVATION_URL}?token=<token>`.
+- The outbox payload carries `tenantUserId`, `email`, `domain`, and `tokenEncrypted` (encrypted with `FieldCipher`); the raw token is not stored in plaintext in the database. `domain` is the normalized domain returned by `tenant_domains`, not the raw value submitted by the client.
+- `ActivationEmailHandler` consumes `identity.activation_requested` (consumer `identity-activation-email`), decrypts the token, and sends `ActivationMail` to `http://<domain>/activate?token=<token>`. The `/activate` path is fixed and the scheme is `http` for now; enforcing `https` when registering tenant domains is a future improvement.
+- Both initial registration and resend for `pending_verification` receive `tenantDomain.domain` from the controller and propagate the domain in the outbox payload.
 - The outbox uses `PostgresOutboxStore` with `migrate: false`, relay every `1s`, up to `10` attempts, and backoff from `1s` to `1m`. Permanent email errors (`MailError.permanent`) become `NonRetryableMessageError`.
 - The endpoint that consumes the link and activates the user is not implemented in this repository yet.
 
@@ -74,7 +75,8 @@ Variables added to the `auth` schema in `shared/env.ts` (and examples in `apps/a
 - `SMTP_USER`
 - `SMTP_PASSWORD`
 - `MAIL_FROM` (default `no-reply@example.com`)
-- `ACTIVATION_URL` (default `http://localhost:3000/activate`)
+
+The activation link does not use an environment variable: it is built from the tenant domain returned by registration lookup (`http://<domain>/activate?token=<token>`).
 
 `AppModule` configures `MailModule` with `SmtpTransport`, `OutboxModule`, and the `PostgresOutboxStore` provider. Before starting the service, apply migrations to the `auth` database:
 

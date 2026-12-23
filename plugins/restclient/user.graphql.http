@@ -1,0 +1,30 @@
+### Register user 
+
+POST  http://localhost:3000/graphql
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+mutation {
+  register(RegisterUserInput: { 
+    email: "admin@email.com",
+     password: "123",
+     confirm_password: "123",
+     domain: " www.Cliente-a.COM.br"
+     }) {    
+    message
+  }
+}
+
+
+### resend confirmation
+
+POST  http://localhost:3000/graphql
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+mutation {
+  activation(ActivationInput: {token:"5LYihoY4c08wk1OoFGtTJ4PDaDpoWWb6nUrCdc9I"}){
+    status
+    message
+  }
+}

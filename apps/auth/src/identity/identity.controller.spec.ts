@@ -36,7 +36,10 @@ describe('IdentityController', () => {
     resendActivation.mockReset();
     findByTenantIdAndEmail.mockReset();
     findTenantByDomain.mockReset();
-    findTenantByDomain.mockResolvedValue({ tenantId: 'tenant-1' });
+    findTenantByDomain.mockResolvedValue({
+      tenantId: 'tenant-1',
+      domain: 'shop.example.com',
+    });
     findByTenantIdAndEmail.mockResolvedValue(null);
   });
 
@@ -91,6 +94,7 @@ describe('IdentityController', () => {
     expect(resendActivation).toHaveBeenCalledWith({
       tenantUserId: 'tenant-user-1',
       email: 'jane@example.com',
+      domain: 'shop.example.com',
     });
   });
 
@@ -124,7 +128,23 @@ describe('IdentityController', () => {
       tenantId: 'tenant-1',
       email: 'jane@example.com',
       password: 'secret',
+      domain: 'shop.example.com',
     });
+  });
+
+  it('uses the tenant domain returned by the domain lookup', async () => {
+    findTenantByDomain.mockResolvedValue({
+      tenantId: 'tenant-1',
+      domain: 'canonical.example.com',
+    });
+    register.mockResolvedValue(undefined);
+
+    await expect(
+      controller.register({ ...input, domain: 'SHOP.EXAMPLE.COM' }),
+    ).resolves.toBe(MESSAGES.CONFIRMATION_EMAIL);
+    expect(register).toHaveBeenCalledWith(
+      expect.objectContaining({ domain: 'canonical.example.com' }),
+    );
   });
 
   it('maps IdentityAlreadyExistsException to an RpcException', async () => {

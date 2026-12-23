@@ -1,12 +1,15 @@
-import { Inject, UnauthorizedException } from '@nestjs/common';
+import { Inject, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { MESSAGES } from '../../../../shared/messages';
+import { ActivationInput } from './dto/activation-input.dto';
+import { ActivationOutput } from './dto/activation-output.dto';
 import { LoginInput } from './dto/login-input.dto';
 import { LoginOutput } from './dto/login-outout.dto';
 import { RegisterUserInput } from './dto/register-input.dto';
 import { RegisterUserOutput } from './dto/register-user-output.dto';
+import { ActivationThrottlerGuard } from './guards/activation-throttler.guard';
 
 @Resolver()
 export class AuthResolver {
@@ -77,5 +80,16 @@ export class AuthResolver {
             : MESSAGES.CONFIRMATION_EMAIL_FAILURE,
       };
     }
+  }
+
+  @UseGuards(ActivationThrottlerGuard)
+  @Mutation(() => ActivationOutput)
+  async activation(
+    @Args('ActivationInput') input: ActivationInput,
+  ): Promise<ActivationOutput> {
+    return {
+      status: true,
+      message: MESSAGES.USER_ACTIVATION_SUCCESS,
+    };
   }
 }

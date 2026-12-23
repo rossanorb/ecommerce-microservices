@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthResolver } from './auth.resolver';
 import { LoginInput } from './dto/login-input.dto';
 import { RegisterUserInput } from './dto/register-input.dto';
@@ -19,6 +20,11 @@ describe('AuthResolver', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
+      imports: [
+        ThrottlerModule.forRoot({
+          throttlers: [{ ttl: 60_000, limit: 5 }],
+        }),
+      ],
       providers: [
         AuthResolver,
         { provide: 'AUTH_SERVICE', useValue: authService },

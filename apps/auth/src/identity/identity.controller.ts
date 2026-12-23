@@ -47,6 +47,7 @@ export class IdentityController {
           await this.identityService.resendActivation({
             tenantUserId: tenantUser.id,
             email: tenantUser.email,
+            domain: tenantDomain.domain,
           });
           return MESSAGES.CONFIRMATION_EMAIL;
         }
@@ -57,6 +58,7 @@ export class IdentityController {
         tenantId: tenantDomain.tenantId,
         email: input.email,
         password: input.password,
+        domain: tenantDomain.domain,
       });
 
       return MESSAGES.CONFIRMATION_EMAIL;
