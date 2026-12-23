@@ -1,5 +1,6 @@
 import type { Relation } from 'typeorm';
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -14,8 +15,10 @@ import {
 import type Identities from './Identities';
 import type TenantUsersRoles from './tenant-users-roles';
 import type Tenants from './tenants';
+import { UserStatus, USER_STATUS_CHECK_SQL } from './user-status.enum';
 
 @Entity('tenant_users')
+@Check('chk_tenant_users_status', USER_STATUS_CHECK_SQL)
 @Unique('uq_tenant_users_tenant_email', ['tenantId', 'emailNormalized'])
 @Unique('uq_tenant_users_tenant_identity', ['tenantId', 'identity_uuid'])
 export default class TenantUsers {
@@ -49,8 +52,13 @@ export default class TenantUsers {
   @Column({ name: 'full_name', type: 'varchar', length: 180, nullable: true })
   fullName?: string | null;
 
-  @Column({ name: 'status', type: 'varchar', length: 20, default: 'active' })
-  status: string;
+  @Column({
+    name: 'status',
+    type: 'varchar',
+    length: 20,
+    default: UserStatus.ACTIVE,
+  })
+  status: UserStatus;
 
   @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
   lastLoginAt?: Date | null;

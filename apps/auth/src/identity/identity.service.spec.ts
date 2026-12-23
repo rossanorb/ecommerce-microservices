@@ -5,6 +5,7 @@ import { FieldCipher } from '../../../../shared/encryption/field-cipher';
 import { FieldHasher } from '../../../../shared/encryption/field-hasher';
 import type Identities from '../../entity/Identities';
 import type TenantUsers from '../../entity/tenant-users';
+import { UserStatus } from '../../entity/user-status.enum';
 import type { UserService } from '../tenant_user/user.service';
 import { TenantUserAlreadyExistsException } from '../tenant_user/user.exceptions';
 import type { IdentityRepository } from './identity.repository';
@@ -192,7 +193,7 @@ describe('IdentityService', () => {
         email: ' Jane.Doe@Example.com ',
         emailNormalized: 'jane.doe@example.com',
         fullName: null,
-        status: 'pending_verification',
+        status: UserStatus.PENDING_VERIFICATION,
         passwordHash: expect.any(String),
         actionTokenHash: expect.any(String),
       }),

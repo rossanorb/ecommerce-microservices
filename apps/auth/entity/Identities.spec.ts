@@ -1,8 +1,10 @@
 import { getMetadataArgsStorage } from 'typeorm';
 import Identities from './Identities';
+import { UserStatus, USER_STATUS_CHECK_SQL } from './user-status.enum';
 
 describe('Identities entity', () => {
   const columns = getMetadataArgsStorage().columns;
+  const checks = getMetadataArgsStorage().checks;
 
   const columnOptionsFor = (propertyName: string) =>
     columns.find(
@@ -24,6 +26,22 @@ describe('Identities entity', () => {
       name: 'uuid_encrypted',
       type: 'text',
       nullable: true,
+    });
+  });
+
+  it('defaults status to active and checks it against UserStatus', () => {
+    expect(columnOptionsFor('status')).toMatchObject({
+      type: 'varchar',
+      length: 20,
+      default: UserStatus.ACTIVE,
+    });
+    expect(
+      checks.find(
+        (check) =>
+          check.target === Identities && check.name === 'chk_identities_status',
+      ),
+    ).toMatchObject({
+      expression: USER_STATUS_CHECK_SQL,
     });
   });
 });

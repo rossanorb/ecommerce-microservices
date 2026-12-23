@@ -1,5 +1,6 @@
 import type { Relation } from 'typeorm';
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -8,8 +9,10 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import type TenantUsers from './tenant-users';
+import { UserStatus, USER_STATUS_CHECK_SQL } from './user-status.enum';
 
 @Entity('identities')
+@Check('chk_identities_status', USER_STATUS_CHECK_SQL)
 export default class Identities {
   @PrimaryGeneratedColumn('uuid')
   uuid: string;
@@ -20,8 +23,12 @@ export default class Identities {
   @Column({ name: 'uuid_encrypted', type: 'text', nullable: true })
   uuidEncrypted?: string | null;
 
-  @Column({ type: 'varchar', length: 20, default: 'active' })
-  status: string;
+  @Column({
+    type: 'varchar',
+    length: 20,
+    default: UserStatus.ACTIVE,
+  })
+  status: UserStatus;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

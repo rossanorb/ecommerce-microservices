@@ -1,6 +1,7 @@
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload, RpcException } from '@nestjs/microservices';
 import { MESSAGES } from '../../../../shared/messages';
+import { UserStatus } from '../../entity/user-status.enum';
 import { TenantDomainsService } from '../tenant_domains/tenant-domains.service';
 import { UserService } from '../tenant_user/user.service';
 import {
@@ -42,7 +43,7 @@ export class IdentityController {
       );
 
       if (tenantUser !== null) {
-        if (tenantUser.status === 'pending_verification') {
+        if (tenantUser.status === UserStatus.PENDING_VERIFICATION) {
           await this.identityService.resendActivation({
             tenantUserId: tenantUser.id,
             email: tenantUser.email,

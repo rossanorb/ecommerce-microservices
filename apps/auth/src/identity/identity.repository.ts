@@ -6,6 +6,7 @@ import { Repository } from 'typeorm';
 import { FieldCipher } from '../../../../shared/encryption/field-cipher';
 import { FieldHasher } from '../../../../shared/encryption/field-hasher';
 import Identities from '../../entity/Identities';
+import { UserStatus } from '../../entity/user-status.enum';
 import { IdentitySaveFailedException } from './identity.exceptions';
 
 export interface CreateIdentity {
@@ -47,7 +48,7 @@ export class IdentityRepository {
     identity.uuid = uuid;
     identity.uuidHash = this.hasher.hashEmail(input.email);
     identity.uuidEncrypted = this.cipher.encrypt(uuid);
-    identity.status = 'pending_verification';
+    identity.status = UserStatus.PENDING_VERIFICATION;
 
     try {
       await repo

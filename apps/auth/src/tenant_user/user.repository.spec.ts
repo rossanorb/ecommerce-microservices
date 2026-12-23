@@ -1,6 +1,7 @@
 import { QueryFailedError } from 'typeorm';
 import type { EntityManager, Repository } from 'typeorm';
 import TenantUsers from '../../entity/tenant-users';
+import { UserStatus } from '../../entity/user-status.enum';
 import {
   TenantUserAlreadyExistsException,
   TenantUserPersistenceException,
@@ -23,7 +24,7 @@ describe('UserRepository', () => {
     emailNormalized: 'jane.doe@example.com',
     passwordHash: 'hash',
     fullName: null,
-    status: 'pending_verification',
+    status: UserStatus.PENDING_VERIFICATION,
     actionTokenHash: 'token-hash',
   };
 
@@ -66,7 +67,7 @@ describe('UserRepository', () => {
         emailNormalized: 'jane.doe@example.com',
         passwordHash: 'hash',
         fullName: null,
-        status: 'pending_verification',
+        status: UserStatus.PENDING_VERIFICATION,
         actionTokenHash: 'token-hash',
         lastLoginAt: null,
       }),

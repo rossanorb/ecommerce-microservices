@@ -9,6 +9,7 @@ import { FieldCipher } from '../../../../shared/encryption/field-cipher';
 import { FieldHasher } from '../../../../shared/encryption/field-hasher';
 import { FieldNormalizer } from '../../../../shared/normalization/field-normalizer';
 import type Identities from '../../entity/Identities';
+import { UserStatus } from '../../entity/user-status.enum';
 import { UserService } from '../tenant_user/user.service';
 import { TenantUserAlreadyExistsException } from '../tenant_user/user.exceptions';
 import { IdentityRepository } from './identity.repository';
@@ -133,7 +134,7 @@ export class IdentityService {
           emailNormalized,
           passwordHash,
           fullName: null,
-          status: 'pending_verification',
+          status: UserStatus.PENDING_VERIFICATION,
           actionTokenHash,
         },
         manager,

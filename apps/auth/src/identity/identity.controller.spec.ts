@@ -1,4 +1,5 @@
 import { MESSAGES } from '../../../../shared/messages';
+import { UserStatus } from '../../entity/user-status.enum';
 import type { TenantDomainsService } from '../tenant_domains/tenant-domains.service';
 import type { UserService } from '../tenant_user/user.service';
 import {
@@ -65,7 +66,7 @@ describe('IdentityController', () => {
   it('returns REGISTRATION_ALREADY_EXISTS without sending mail for an existing active tenant user', async () => {
     findByTenantIdAndEmail.mockResolvedValue({
       id: 'tenant-user-1',
-      status: 'active',
+      status: UserStatus.ACTIVE,
     });
 
     await expect(controller.register(input)).resolves.toBe(
@@ -79,7 +80,7 @@ describe('IdentityController', () => {
     findByTenantIdAndEmail.mockResolvedValue({
       id: 'tenant-user-1',
       email: 'jane@example.com',
-      status: 'pending_verification',
+      status: UserStatus.PENDING_VERIFICATION,
     });
     resendActivation.mockResolvedValue(undefined);
 
@@ -97,7 +98,7 @@ describe('IdentityController', () => {
     findByTenantIdAndEmail.mockResolvedValue({
       id: 'tenant-user-1',
       email: 'jane@example.com',
-      status: 'pending_verification',
+      status: UserStatus.PENDING_VERIFICATION,
     });
     resendActivation.mockRejectedValue(new TenantUserPersistenceException());
 

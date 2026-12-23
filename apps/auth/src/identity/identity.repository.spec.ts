@@ -3,6 +3,7 @@ import type { EntityManager, Repository } from 'typeorm';
 import { FieldCipher } from '../../../../shared/encryption/field-cipher';
 import { FieldHasher } from '../../../../shared/encryption/field-hasher';
 import Identities from '../../entity/Identities';
+import { UserStatus } from '../../entity/user-status.enum';
 import { IdentitySaveFailedException } from './identity.exceptions';
 import { IdentityRepository } from './identity.repository';
 
@@ -108,7 +109,7 @@ describe('IdentityRepository', () => {
     const inserted = values.mock.calls[0][0] as Identities;
     expect(inserted.uuidHash).toBe(uuidHash);
     expect(inserted.uuidHash).toBe(hasher.hashEmail(input.email));
-    expect(inserted.status).toBe('pending_verification');
+    expect(inserted.status).toBe(UserStatus.PENDING_VERIFICATION);
     expect(inserted.uuid).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );

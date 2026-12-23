@@ -4,6 +4,7 @@ import { QueryFailedError, Repository } from 'typeorm';
 import type { EntityManager } from 'typeorm';
 import { FieldNormalizer } from '../../../../shared/normalization/field-normalizer';
 import { TenantUsers } from '../../entity';
+import { UserStatus } from '../../entity/user-status.enum';
 import {
   TenantUserAlreadyExistsException,
   TenantUserPersistenceException,
@@ -16,7 +17,7 @@ export interface CreateTenantUser {
   emailNormalized: string;
   passwordHash: string;
   fullName?: string | null;
-  status: string;
+  status: UserStatus;
   actionTokenHash?: string | null;
 }
 
