@@ -10,7 +10,12 @@ import { UserRepository, type CreateTenantUser } from './user.repository';
 describe('UserRepository', () => {
   const findOneBy = vi.fn();
   const save = vi.fn();
-  const repo = { findOneBy, save } as unknown as Repository<TenantUsers>;
+  const update = vi.fn();
+  const repo = {
+    findOneBy,
+    save,
+    update,
+  } as unknown as Repository<TenantUsers>;
   const input: CreateTenantUser = {
     tenantId: 'tenant-1',
     identityUuid: 'identity-1',
@@ -25,6 +30,7 @@ describe('UserRepository', () => {
   beforeEach(() => {
     findOneBy.mockReset();
     save.mockReset();
+    update.mockReset();
   });
 
   it('looks up by tenant and normalized email', async () => {
@@ -109,6 +115,54 @@ describe('UserRepository', () => {
 
     expect(error).toBeInstanceOf(TenantUserPersistenceException);
     expect(error).not.toBeInstanceOf(TenantUserAlreadyExistsException);
+    expect((error as Error).cause).toBe(driverError);
+  });
+
+  it('updates only the action token hash', async () => {
+    update.mockResolvedValue({ affected: 1, raw: [], generatedMaps: [] });
+    const repository = new UserRepository(repo);
+
+    await repository.updateActionTokenHash('tenant-user-1', 'new-token-hash');
+
+    expect(update).toHaveBeenCalledWith(
+      { id: 'tenant-user-1' },
+      { actionTokenHash: 'new-token-hash' },
+    );
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('uses the transaction manager to update the action token hash', async () => {
+    const managerUpdate = vi
+      .fn()
+      .mockResolvedValue({ affected: 1, raw: [], generatedMaps: [] });
+    const getRepository = vi.fn().mockReturnValue({ update: managerUpdate });
+    const manager = { getRepository } as unknown as EntityManager;
+    const repository = new UserRepository(repo);
+
+    await repository.updateActionTokenHash(
+      'tenant-user-1',
+      'new-token-hash',
+      manager,
+    );
+
+    expect(getRepository).toHaveBeenCalledWith(TenantUsers);
+    expect(managerUpdate).toHaveBeenCalledWith(
+      { id: 'tenant-user-1' },
+      { actionTokenHash: 'new-token-hash' },
+    );
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('maps action token update errors to TenantUserPersistenceException', async () => {
+    const driverError = new Error('connection terminated');
+    update.mockRejectedValue(driverError);
+    const repository = new UserRepository(repo);
+
+    const error = await repository
+      .updateActionTokenHash('tenant-user-1', 'new-token-hash')
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(TenantUserPersistenceException);
     expect((error as Error).cause).toBe(driverError);
   });
 });

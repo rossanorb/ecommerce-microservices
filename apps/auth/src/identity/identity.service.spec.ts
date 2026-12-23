@@ -22,9 +22,11 @@ describe('IdentityService', () => {
   const dataSource = { transaction } as unknown as DataSource;
   const findByTenantIdAndEmail = vi.fn();
   const createUser = vi.fn();
+  const updateActionTokenHash = vi.fn();
   const userService = {
     findByTenantIdAndEmail,
     create: createUser,
+    updateActionTokenHash,
   } as unknown as UserService;
   const add = vi.fn();
   const notify = vi.fn();
@@ -39,6 +41,8 @@ describe('IdentityService', () => {
     findByTenantIdAndEmail.mockReset();
     findByTenantIdAndEmail.mockResolvedValue(null);
     createUser.mockReset();
+    updateActionTokenHash.mockReset();
+    updateActionTokenHash.mockResolvedValue(undefined);
     add.mockReset();
     add.mockResolvedValue({ id: 'message-1' });
     notify.mockReset();
@@ -222,5 +226,76 @@ describe('IdentityService', () => {
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(userInput.actionTokenHash).toBe(hasher.hashActionToken(token));
     expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it('resends activation with a fresh token without creating or changing other user data', async () => {
+    const identityCreate = vi.fn();
+    const service = new IdentityService(
+      {
+        findByUuidHash: vi.fn(),
+        create: identityCreate,
+      } as unknown as IdentityRepository,
+      hasher,
+      cipher,
+      dataSource,
+      userService,
+      outbox,
+    );
+
+    await service.resendActivation({
+      tenantUserId: 'tenant-user-1',
+      email: ' Jane.Doe@Example.com ',
+    });
+    await service.resendActivation({
+      tenantUserId: 'tenant-user-1',
+      email: ' Jane.Doe@Example.com ',
+    });
+
+    expect(transaction).toHaveBeenCalledTimes(2);
+    expect(identityCreate).not.toHaveBeenCalled();
+    expect(createUser).not.toHaveBeenCalled();
+    expect(findByTenantIdAndEmail).not.toHaveBeenCalled();
+    expect(updateActionTokenHash).toHaveBeenCalledTimes(2);
+    expect(updateActionTokenHash).toHaveBeenNthCalledWith(
+      1,
+      'tenant-user-1',
+      expect.any(String),
+      manager,
+    );
+    expect(updateActionTokenHash).toHaveBeenNthCalledWith(
+      2,
+      'tenant-user-1',
+      expect.any(String),
+      manager,
+    );
+
+    const firstStoredHash = updateActionTokenHash.mock.calls[0][1] as string;
+    const secondStoredHash = updateActionTokenHash.mock.calls[1][1] as string;
+    expect(firstStoredHash).not.toBe(secondStoredHash);
+
+    expect(add).toHaveBeenCalledTimes(2);
+    const firstMessage = add.mock.calls[0][1] as {
+      topic: string;
+      key: string;
+      payload: ActivationRequestedPayload;
+    };
+    const secondMessage = add.mock.calls[1][1] as {
+      topic: string;
+      key: string;
+      payload: ActivationRequestedPayload;
+    };
+    expect(firstMessage.topic).toBe(ACTIVATION_REQUESTED_TOPIC);
+    expect(firstMessage.key).toBe('tenant-user-1');
+    expect(firstMessage.payload).toEqual({
+      tenantUserId: 'tenant-user-1',
+      email: 'jane.doe@example.com',
+      tokenEncrypted: expect.any(String),
+    });
+    const firstToken = cipher.decrypt(firstMessage.payload.tokenEncrypted);
+    const secondToken = cipher.decrypt(secondMessage.payload.tokenEncrypted);
+    expect(firstToken).not.toBe(secondToken);
+    expect(firstStoredHash).toBe(hasher.hashActionToken(firstToken));
+    expect(secondStoredHash).toBe(hasher.hashActionToken(secondToken));
+    expect(notify).toHaveBeenCalledTimes(2);
   });
 });

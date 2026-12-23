@@ -33,4 +33,16 @@ export class UserService {
   ): Promise<TenantUsers> {
     return await this.tenantUserRepository.create(input, manager);
   }
+
+  async updateActionTokenHash(
+    tenantUserId: string,
+    actionTokenHash: string,
+    manager?: EntityManager,
+  ): Promise<void> {
+    await this.tenantUserRepository.updateActionTokenHash(
+      tenantUserId,
+      actionTokenHash,
+      manager,
+    );
+  }
 }

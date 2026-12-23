@@ -84,4 +84,22 @@ export class UserRepository {
       );
     }
   }
+
+  async updateActionTokenHash(
+    tenantUserId: string,
+    actionTokenHash: string,
+    manager?: EntityManager,
+  ): Promise<void> {
+    try {
+      await this.repository(manager).update(
+        { id: tenantUserId },
+        { actionTokenHash },
+      );
+    } catch (error) {
+      throw new TenantUserPersistenceException(
+        'Failed to update tenant user action token',
+        { cause: error },
+      );
+    }
+  }
 }

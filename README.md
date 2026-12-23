@@ -59,6 +59,12 @@ npm start -- auth
 
 The production start script (`npm run start:prod`) runs the API Gateway.
 
+## Documentation
+
+- [User registration flow (PT)](./docs/auth-register.md) | [English](./docs/auth-register.en.md)
+- [TypeORM Data Source (PT)](./docs/data-source.md) | [English](./docs/data-source.en.md)
+- [ecommerce-admin architecture (PT)](./docs/ecommerce-admin-architecture.md) | [English](./docs/ecommerce-admin-architecture.en.md)
+
 ## Run with Docker Compose
 
 On Linux, start the services with your host user and group IDs so files created

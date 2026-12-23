@@ -42,6 +42,13 @@ export class IdentityController {
       );
 
       if (tenantUser !== null) {
+        if (tenantUser.status === 'pending_verification') {
+          await this.identityService.resendActivation({
+            tenantUserId: tenantUser.id,
+            email: tenantUser.email,
+          });
+          return MESSAGES.CONFIRMATION_EMAIL;
+        }
         return MESSAGES.REGISTRATION_ALREADY_EXISTS;
       }
 

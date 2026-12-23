@@ -30,6 +30,11 @@ export interface RegisterUserInput {
   password: string;
 }
 
+export interface ResendActivationInput {
+  tenantUserId: string;
+  email: string;
+}
+
 export const ACTIVATION_REQUESTED_TOPIC = 'identity.activation_requested';
 
 export interface ActivationRequestedPayload {
@@ -75,11 +80,37 @@ export class IdentityService {
     );
   }
 
+  private createActivationToken(): {
+    actionTokenHash: string;
+    tokenEncrypted: string;
+  } {
+    const token = randomBytes(32).toString('base64url');
+    return {
+      actionTokenHash: this.hasher.hashActionToken(token),
+      tokenEncrypted: this.cipher.encrypt(token),
+    };
+  }
+
+  private async enqueueActivation(
+    manager: EntityManager,
+    tenantUserId: string,
+    email: string,
+    tokenEncrypted: string,
+  ): Promise<void> {
+    await this.outbox.add(manager, {
+      topic: ACTIVATION_REQUESTED_TOPIC,
+      key: tenantUserId,
+      payload: {
+        tenantUserId,
+        email,
+        tokenEncrypted,
+      } satisfies ActivationRequestedPayload,
+    });
+  }
+
   async register(input: RegisterUserInput): Promise<void> {
     const emailNormalized = FieldNormalizer.normalizeEmail(input.email);
-    const token = randomBytes(32).toString('base64url');
-    const actionTokenHash = this.hasher.hashActionToken(token);
-    const tokenEncrypted = this.cipher.encrypt(token);
+    const { actionTokenHash, tokenEncrypted } = this.createActivationToken();
     const passwordHash = await bcrypt.hash(input.password, 10);
 
     await this.dataSource.transaction(async (manager) => {
@@ -108,15 +139,33 @@ export class IdentityService {
         manager,
       );
 
-      await this.outbox.add(manager, {
-        topic: ACTIVATION_REQUESTED_TOPIC,
-        key: tenantUser.id,
-        payload: {
-          tenantUserId: tenantUser.id,
-          email: emailNormalized,
-          tokenEncrypted,
-        } satisfies ActivationRequestedPayload,
-      });
+      await this.enqueueActivation(
+        manager,
+        tenantUser.id,
+        emailNormalized,
+        tokenEncrypted,
+      );
+    });
+
+    this.outbox.notify();
+  }
+
+  async resendActivation(input: ResendActivationInput): Promise<void> {
+    const emailNormalized = FieldNormalizer.normalizeEmail(input.email);
+    const { actionTokenHash, tokenEncrypted } = this.createActivationToken();
+
+    await this.dataSource.transaction(async (manager) => {
+      await this.userService.updateActionTokenHash(
+        input.tenantUserId,
+        actionTokenHash,
+        manager,
+      );
+      await this.enqueueActivation(
+        manager,
+        input.tenantUserId,
+        emailNormalized,
+        tokenEncrypted,
+      );
     });
 
     this.outbox.notify();
