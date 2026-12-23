@@ -10,4 +10,7 @@ export class RegisterUserInput {
 
   @Field()
   confirm_password!: string;
+
+  @Field()
+  domain: string;
 }

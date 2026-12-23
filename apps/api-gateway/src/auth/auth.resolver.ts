@@ -2,11 +2,11 @@ import { Inject, UnauthorizedException } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
+import { MESSAGES } from '../../../../shared/messages';
 import { LoginInput } from './dto/login-input.dto';
 import { LoginOutput } from './dto/login-outout.dto';
 import { RegisterUserInput } from './dto/register-input.dto';
 import { RegisterUserOutput } from './dto/register-user-output.dto';
-import { MESSAGES } from '../../../../shared/messages';
 
 @Resolver()
 export class AuthResolver {
@@ -47,15 +47,34 @@ export class AuthResolver {
   ): Promise<RegisterUserOutput> {
     try {
       const message = await firstValueFrom(
-        this.authService.send<string>({ cmd: 'register' }, input),
+        this.authService.send<string>(
+          { cmd: 'register' },
+          {
+            email: input.email,
+            password: input.password,
+            confirmPassword: input.confirm_password,
+            domain: input.domain,
+          },
+        ),
       );
 
       return {
         message,
       };
     } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : typeof error === 'object' && error !== null && 'message' in error
+            ? String((error as { message: unknown }).message)
+            : undefined;
+
       return {
-        message: MESSAGES.CONFIRMATION_EMAIL_FAILURE,
+        message:
+          typeof message === 'string' &&
+          (Object.values(MESSAGES) as string[]).includes(message)
+            ? message
+            : MESSAGES.CONFIRMATION_EMAIL_FAILURE,
       };
     }
   }

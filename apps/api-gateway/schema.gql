@@ -23,6 +23,7 @@ type Query {
 
 input RegisterUserInput {
   confirm_password: String!
+  domain: String!
   email: String!
   password: String!
 }

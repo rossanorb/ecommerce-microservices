@@ -17,7 +17,7 @@ import type Tenants from './tenants';
 
 @Entity('tenant_users')
 @Unique('uq_tenant_users_tenant_email', ['tenantId', 'emailNormalized'])
-@Unique('uq_tenant_users_tenant_identity', ['tenantId', 'identityUid'])
+@Unique('uq_tenant_users_tenant_identity', ['tenantId', 'identity_uuid'])
 export default class TenantUsers {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -26,8 +26,8 @@ export default class TenantUsers {
   tenantId: string;
 
   @Index('idx_tenant_users_identity')
-  @Column({ name: 'identity_uid', type: 'uuid' })
-  identityUid: string;
+  @Column({ name: 'identity_uuid', type: 'uuid' })
+  identity_uuid: string;
 
   @Column({ name: 'email', type: 'varchar', length: 255 })
   email: string;
@@ -37,6 +37,14 @@ export default class TenantUsers {
 
   @Column({ name: 'password_hash', type: 'text' })
   passwordHash: string;
+
+  @Column({
+    name: 'action_token_hash',
+    type: 'varchar',
+    length: 128,
+    nullable: true,
+  })
+  actionTokenHash?: string | null;
 
   @Column({ name: 'full_name', type: 'varchar', length: 180, nullable: true })
   fullName?: string | null;
@@ -66,9 +74,9 @@ export default class TenantUsers {
     onDelete: 'RESTRICT',
   })
   @JoinColumn({
-    name: 'identity_uid',
+    name: 'identity_uuid',
     referencedColumnName: 'uuid',
-    foreignKeyConstraintName: 'tenant_users_identity_uid_fkey',
+    foreignKeyConstraintName: 'tenant_users_identity_uuid_fkey',
   })
   identity: Relation<Identities>;
 
