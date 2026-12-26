@@ -1,4 +1,4 @@
-import { Inject, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Inject, UnauthorizedException } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
@@ -9,7 +9,6 @@ import { LoginInput } from './dto/login-input.dto';
 import { LoginOutput } from './dto/login-outout.dto';
 import { RegisterUserInput } from './dto/register-input.dto';
 import { RegisterUserOutput } from './dto/register-user-output.dto';
-import { ActivationThrottlerGuard } from './guards/activation-throttler.guard';
 
 @Resolver()
 export class AuthResolver {
@@ -82,14 +81,25 @@ export class AuthResolver {
     }
   }
 
-  @UseGuards(ActivationThrottlerGuard)
+  // @UseGuards(ActivationThrottlerGuard)
   @Mutation(() => ActivationOutput)
   async activation(
     @Args('ActivationInput') input: ActivationInput,
   ): Promise<ActivationOutput> {
+    const actived = await firstValueFrom(
+      this.authService.send<string>({ cmd: 'user_activation' }, input),
+    );
+
+    if (actived) {
+      return {
+        status: true,
+        message: MESSAGES.ACTIVATION_SUCCESFUL,
+      };
+    }
+
     return {
-      status: true,
-      message: MESSAGES.USER_ACTIVATION_SUCCESS,
+      status: false,
+      message: MESSAGES.ACTIVATION_FAILED,
     };
   }
 }

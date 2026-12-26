@@ -3,11 +3,11 @@ import { MessagePattern, Payload, RpcException } from '@nestjs/microservices';
 import { MESSAGES } from '../../../../shared/messages';
 import { UserStatus } from '../../entity/user-status.enum';
 import { TenantDomainsService } from '../tenant_domains/tenant-domains.service';
-import { UserService } from '../tenant_user/user.service';
 import {
   TenantUserAlreadyExistsException,
   TenantUserPersistenceException,
 } from '../tenant_user/user.exceptions';
+import { UserService } from '../tenant_user/user.service';
 import {
   IdentityAlreadyExistsException,
   IdentityPersistenceException,
@@ -80,10 +80,5 @@ export class IdentityController {
       }
       throw error;
     }
-  }
-
-  @MessagePattern({ cmd: 'register_confirmation' })
-  registerConfirmation() {
-    return 'NEW_IDENTITY_CREATED';
   }
 }

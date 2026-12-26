@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
 import type { EntityManager } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
+import { FieldHasher } from '../../../../shared/encryption/field-hasher';
 import { FieldNormalizer } from '../../../../shared/normalization/field-normalizer';
-import { TenantUsers } from '../../entity';
+import { Identities, TenantUsers } from '../../entity';
 import { UserStatus } from '../../entity/user-status.enum';
 import {
   TenantUserAlreadyExistsException,
@@ -26,6 +27,7 @@ export class UserRepository {
   constructor(
     @InjectRepository(TenantUsers)
     private readonly repo: Repository<TenantUsers>,
+    private readonly hasher: FieldHasher,
   ) {}
 
   private repository(manager?: EntityManager): Repository<TenantUsers> {
@@ -99,6 +101,42 @@ export class UserRepository {
     } catch (error) {
       throw new TenantUserPersistenceException(
         'Failed to update tenant user action token',
+        { cause: error },
+      );
+    }
+  }
+
+  async activeUser(token: string): Promise<boolean> {
+    const actionTokenHash = this.hasher.hashActionToken(token);
+
+    try {
+      return await this.repo.manager.transaction(async (manager) => {
+        const tenantUserRepo = this.repository(manager);
+        const tenantUser = await tenantUserRepo.findOneBy({
+          actionTokenHash,
+          status: UserStatus.PENDING_VERIFICATION,
+        });
+
+        if (tenantUser === null) {
+          return false;
+        }
+
+        await tenantUserRepo.update(
+          { id: tenantUser.id },
+          { status: UserStatus.ACTIVE, actionTokenHash: null },
+        );
+        await manager
+          .getRepository(Identities)
+          .update(
+            { uuid: tenantUser.identity_uuid },
+            { status: UserStatus.ACTIVE },
+          );
+
+        return true;
+      });
+    } catch (error) {
+      throw new TenantUserPersistenceException(
+        'Failed to activate tenant user',
         { cause: error },
       );
     }

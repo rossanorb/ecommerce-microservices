@@ -1,5 +1,7 @@
 import { QueryFailedError } from 'typeorm';
 import type { EntityManager, Repository } from 'typeorm';
+import { FieldHasher } from '../../../../shared/encryption/field-hasher';
+import Identities from '../../entity/Identities';
 import TenantUsers from '../../entity/tenant-users';
 import { UserStatus } from '../../entity/user-status.enum';
 import {
@@ -9,6 +11,7 @@ import {
 import { UserRepository, type CreateTenantUser } from './user.repository';
 
 describe('UserRepository', () => {
+  const hasher = new FieldHasher(Buffer.alloc(32, 2));
   const findOneBy = vi.fn();
   const save = vi.fn();
   const update = vi.fn();
@@ -37,7 +40,7 @@ describe('UserRepository', () => {
   it('looks up by tenant and normalized email', async () => {
     const tenantUser = { id: 'tenant-user-1' } as TenantUsers;
     findOneBy.mockResolvedValue(tenantUser);
-    const repository = new UserRepository(repo);
+    const repository = new UserRepository(repo, hasher);
 
     await expect(
       repository.findByTenantIdAndEmail('tenant-1', ' Jane.Doe@Example.com '),
@@ -53,7 +56,7 @@ describe('UserRepository', () => {
       entity.id = 'tenant-user-1';
       return entity;
     });
-    const repository = new UserRepository(repo);
+    const repository = new UserRepository(repo, hasher);
 
     const result = await repository.create(input);
 
@@ -83,7 +86,7 @@ describe('UserRepository', () => {
       });
     const getRepository = vi.fn().mockReturnValue({ save: managerSave });
     const manager = { getRepository } as unknown as EntityManager;
-    const repository = new UserRepository(repo);
+    const repository = new UserRepository(repo, hasher);
 
     await repository.create(input, manager);
 
@@ -99,7 +102,7 @@ describe('UserRepository', () => {
     save.mockRejectedValue(
       new QueryFailedError('INSERT INTO tenant_users', [], driverError),
     );
-    const repository = new UserRepository(repo);
+    const repository = new UserRepository(repo, hasher);
 
     const error = await repository.create(input).catch((e: unknown) => e);
 
@@ -110,7 +113,7 @@ describe('UserRepository', () => {
   it('maps other persistence errors to TenantUserPersistenceException', async () => {
     const driverError = new Error('connection terminated');
     save.mockRejectedValue(driverError);
-    const repository = new UserRepository(repo);
+    const repository = new UserRepository(repo, hasher);
 
     const error = await repository.create(input).catch((e: unknown) => e);
 
@@ -121,7 +124,7 @@ describe('UserRepository', () => {
 
   it('updates only the action token hash', async () => {
     update.mockResolvedValue({ affected: 1, raw: [], generatedMaps: [] });
-    const repository = new UserRepository(repo);
+    const repository = new UserRepository(repo, hasher);
 
     await repository.updateActionTokenHash('tenant-user-1', 'new-token-hash');
 
@@ -138,7 +141,7 @@ describe('UserRepository', () => {
       .mockResolvedValue({ affected: 1, raw: [], generatedMaps: [] });
     const getRepository = vi.fn().mockReturnValue({ update: managerUpdate });
     const manager = { getRepository } as unknown as EntityManager;
-    const repository = new UserRepository(repo);
+    const repository = new UserRepository(repo, hasher);
 
     await repository.updateActionTokenHash(
       'tenant-user-1',
@@ -157,7 +160,7 @@ describe('UserRepository', () => {
   it('maps action token update errors to TenantUserPersistenceException', async () => {
     const driverError = new Error('connection terminated');
     update.mockRejectedValue(driverError);
-    const repository = new UserRepository(repo);
+    const repository = new UserRepository(repo, hasher);
 
     const error = await repository
       .updateActionTokenHash('tenant-user-1', 'new-token-hash')
@@ -165,5 +168,90 @@ describe('UserRepository', () => {
 
     expect(error).toBeInstanceOf(TenantUserPersistenceException);
     expect((error as Error).cause).toBe(driverError);
+  });
+
+  describe('activeUser', () => {
+    const token = 'activation-token';
+    const identityRepo = { update: vi.fn() };
+    const getRepository = vi.fn((entity: unknown) =>
+      entity === Identities ? identityRepo : { findOneBy, update },
+    );
+    const transaction = vi.fn(
+      async (work: (manager: EntityManager) => Promise<boolean>) =>
+        await work({ getRepository } as unknown as EntityManager),
+    );
+    const repository = new UserRepository(
+      {
+        findOneBy,
+        save,
+        update,
+        manager: { transaction },
+      } as unknown as Repository<TenantUsers>,
+      hasher,
+    );
+
+    beforeEach(() => {
+      findOneBy.mockReset();
+      update.mockReset();
+      identityRepo.update.mockReset();
+      getRepository.mockClear();
+      transaction.mockClear();
+      transaction.mockImplementation(
+        async (work: (manager: EntityManager) => Promise<boolean>) =>
+          await work({ getRepository } as unknown as EntityManager),
+      );
+    });
+
+    it('activates the pending tenant user and identity when the token hash matches', async () => {
+      findOneBy.mockResolvedValue({
+        id: 'tenant-user-1',
+        identity_uuid: 'identity-1',
+      } as TenantUsers);
+      update.mockResolvedValue({ affected: 1, raw: [], generatedMaps: [] });
+      identityRepo.update.mockResolvedValue({
+        affected: 1,
+        raw: [],
+        generatedMaps: [],
+      });
+
+      await expect(repository.activeUser(token)).resolves.toBe(true);
+
+      expect(transaction).toHaveBeenCalledTimes(1);
+      expect(findOneBy).toHaveBeenCalledWith({
+        actionTokenHash: hasher.hashActionToken(token),
+        status: UserStatus.PENDING_VERIFICATION,
+      });
+      expect(update).toHaveBeenCalledWith(
+        { id: 'tenant-user-1' },
+        { status: UserStatus.ACTIVE, actionTokenHash: null },
+      );
+      expect(identityRepo.update).toHaveBeenCalledWith(
+        { uuid: 'identity-1' },
+        { status: UserStatus.ACTIVE },
+      );
+    });
+
+    it('returns false without updates when no hash matches', async () => {
+      findOneBy.mockResolvedValue(null);
+
+      await expect(repository.activeUser(token)).resolves.toBe(false);
+
+      expect(findOneBy).toHaveBeenCalledWith({
+        actionTokenHash: hasher.hashActionToken(token),
+        status: UserStatus.PENDING_VERIFICATION,
+      });
+      expect(update).not.toHaveBeenCalled();
+      expect(identityRepo.update).not.toHaveBeenCalled();
+    });
+
+    it('maps activation persistence errors to TenantUserPersistenceException', async () => {
+      const driverError = new Error('connection terminated');
+      transaction.mockRejectedValue(driverError);
+
+      const error = await repository.activeUser(token).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(TenantUserPersistenceException);
+      expect((error as Error).cause).toBe(driverError);
+    });
   });
 });

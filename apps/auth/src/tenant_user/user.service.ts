@@ -3,6 +3,9 @@ import type { EntityManager } from 'typeorm';
 import { TenantUsers } from '../../entity';
 import { UserRepository, type CreateTenantUser } from './user.repository';
 
+export interface userInputActivation {
+  token: string;
+}
 @Injectable()
 export class UserService {
   constructor(private readonly tenantUserRepository: UserRepository) {}
@@ -44,5 +47,9 @@ export class UserService {
       actionTokenHash,
       manager,
     );
+  }
+
+  async userActivation(input: userInputActivation): Promise<boolean> {
+    return this.tenantUserRepository.activeUser(input.token);
   }
 }
